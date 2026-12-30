@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>루나X 하루판</title><meta name="robots" content="noindex"><meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#fff;color:#000;font:500 18px/1.4 "Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+header,main{width:100%;max-width:640px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:14px}
+h1{margin:0;font-size:44px;font-weight:800;line-height:1.05}
+header p{margin:0;font-size:20px;font-weight:700;text-align:right}
+main{flex:1;overflow-y:auto;padding-bottom:12px}
+section{border-top:4px solid #000;margin-top:12px;padding-top:8px}
+h2{margin:0 0 4px;font-size:20px;font-weight:800;display:flex;justify-content:space-between}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid #000}
+li:last-child{border-bottom:0}
+li>span{flex:1;overflow-wrap:anywhere}
+li b{font-weight:800;min-width:66px;font-variant-numeric:tabular-nums}
+.next{font-size:26px;font-weight:800;min-height:58px}.next b{min-width:88px}
+button,input{font:inherit;color:#000;background:#fff;border:2px solid #000;border-radius:0;min-height:46px;padding:6px 12px}
+button{font-weight:700;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid #000;outline-offset:2px}
+.chk{flex:1;display:flex;align-items:center;gap:12px;border:0;padding:4px 0;text-align:left;font-weight:500}
+.chk i{flex:none;width:26px;height:26px;border:3px solid #000}
+.done i{background:#000}.done em{text-decoration:line-through}em{font-style:normal;overflow-wrap:anywhere}
+.del{flex:none;border:0;font-size:16px;text-decoration:underline;padding:6px}
+form{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+form input[type=text]{flex:1 1 180px}
+label{display:flex;align-items:center;gap:8px}label input{width:26px;height:26px;min-height:0}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mon{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:24px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:4px solid #000;margin-top:8px;text-align:center}
+.grid span{font-size:16px;font-weight:700;padding:4px 0}
+.grid button{border:0;padding:0;min-height:50px;line-height:1.1;font-size:19px}
+.grid small{display:block;height:12px;font-size:11px}
+.grid .today{border:3px solid #000}.grid .sel{background:#000;color:#fff}
+.view form:not(#setup),.view #quick,.view .del,.view .inp{display:none}
+header .wx{font-size:15px;font-weight:500;line-height:1.35}.wx span{display:block}
+.note{font-size:15px;margin:10px 0 0}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:4px solid #000;width:100%;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{border:0;min-height:58px;font-size:19px}
+nav button[aria-current=page]{background:#000;color:#fff}
+#setup input{display:block;width:100%;margin:6px 0 14px}#setup label{display:block;font-weight:700}#setup button{width:100%}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1 id="date"></h1><div><p id="day"></p><p class="wx" id="wx" hidden></p></div></header>
+<main>
+<div id="v-home">
+ <section><h2>다음 약속</h2><ul id="h-ev"></ul></section>
+ <section><h2>오늘 할 일 <span id="h-cnt"></span></h2><ul id="h-td"></ul></section>
+ <section><h2>D-day</h2><ul id="h-dd"></ul></section>
+ <p class="note" id="sync" role="status"></p>
+ <div class="quick"><button id="now">지금 맞추기</button><button id="mode"></button></div>
+</div>
+<div id="v-todo" hidden>
+ <section><h2>오늘 할 일 <span id="t-cnt"></span></h2><ul id="t-td"></ul></section>
+ <form id="t-form"><input type="text" id="t-in" maxlength="40" placeholder="할 일 입력" aria-label="할 일"><button>추가</button></form>
+ <div class="quick" id="quick"></div>
+ <p class="note" id="t-msg" role="status">최대 7개. 못 끝낸 일은 내일로 넘어가고, 끝낸 일은 다음 날 사라집니다.</p>
+</div>
+<div id="v-dday" hidden>
+ <section><h2>D-day</h2><ul id="d-dd"></ul></section>
+ <form id="d-form"><input type="text" id="d-in" maxlength="20" placeholder="이름" aria-label="D-day 이름"><input type="date" id="d-date" aria-label="날짜"><label><input type="checkbox" id="d-year">매년</label><button>추가</button></form>
+ <p class="note" id="d-msg" role="status">지난 날짜는 자동으로 숨깁니다.</p>
+</div>
+<div id="v-cal" hidden>
+ <div class="mon"><button id="prev">이전</button><span id="mon"></span><button id="nextm">다음</button></div>
+ <div class="grid" id="grid"></div>
+ <section><h2 id="c-day"></h2><ul id="c-ev"></ul></section>
+ <p class="note">구글 캘린더의 오늘부터 31일 치 약속을 보여줍니다. 날씨 제공: Open-Meteo</p>
+ <div class="quick"><button id="again">연결 설정</button></div>
+</div>
+<form id="setup" hidden>
+ <section><h2>연결 설정</h2></section>
+ <div id="s-urlbox"><label for="s-url">웹 앱 주소</label><input type="url" id="s-url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></div>
+ <label for="s-key">비밀 키</label><input type="text" id="s-key" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="12자리">
+ <button>연결하기</button>
+ <p class="note" id="s-msg" role="status">구글 시트에서 setup을 실행하면 나오는 키를 넣어 주세요. 이 기기에만 저장됩니다.</p>
+ <div class="quick"><button type="button" id="skip">연결 없이 이 기기에서만 쓰기</button></div>
+</form>
+</main>
+<nav id="nav"><button data-v="home">홈</button><button data-v="todo">할 일</button><button data-v="dday">D-day</button><button data-v="cal">달력</button></nav>
+<script src="config.js"></script>
+<script>{
+const $=id=>document.getElementById(id),W='일월화수목금토',p2=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const plus=n=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)};
+const parse=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+const stamp=()=>{const d=new Date();return (d.getMonth()+1)+'/'+d.getDate()+' '+p2(d.getHours())+':'+p2(d.getMinutes())};
+const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){say('이 기기에 저장하지 못했습니다.')}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const say=t=>{$('sync').textContent=t};
+// 기기에 저장되는 전체 상태. dirty 항목은 아직 저장소로 보내지 못한 것
+const S=load('haru',{items:[],ev:[],wx:[],at:'',wxt:0});
+const conf=load('haru-conf',{key:'',url:'',view:false,skip:false});
+const save=()=>put('haru',S),url=()=>window.BOARD_URL||conf.url;
+let view=(conf.key&&url())||conf.skip?'home':'setup',sel=key(new Date()),shown=sel,m=new Date(),busy=false,again=false,timer=0;m=new Date(m.getFullYear(),m.getMonth(),1);
+
+const list=k=>S.items.filter(i=>i.k===k&&!i.del);
+const todos=()=>{const k=key(new Date());return list('t').filter(t=>!t.x||t.done===k).sort((a,b)=>a.at-b.at)};
+const touch=i=>{i.up=Math.max(Date.now(),(i.up||0)+1);i.dirty=true;save();draw();clearTimeout(timer);timer=setTimeout(sync,800)};
+const make=o=>{const i=Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0'),at:Date.now()},o);S.items.push(i);touch(i)};
+const idle=()=>{const n=S.items.filter(i=>i.dirty).length;return (S.at?S.at+' 기준':'아직 맞춘 적 없음')+(n?', 보낼 변경 '+n+'건':'')};
+
+async function sync(){
+ if(!conf.key||!url()){say('이 기기에서만 쓰는 중입니다.');return 'none'}
+ if(busy){again=true;return 'busy'}
+ busy=true;say('맞추는 중');const sent=S.items.filter(i=>i.dirty).map(i=>Object.assign({},i));let r='ok';
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000);
+ try{
+  const q=await fetch(url(),{method:'POST',body:JSON.stringify({key:conf.key,items:sent}),signal:ac.signal}),j=await q.json();
+  if(j.error)r=j.error;
+  else{
+   const up={};sent.forEach(i=>up[i.id]=i.up);
+   const keep=S.items.filter(i=>i.dirty&&up[i.id]!==i.up),ids=new Set(keep.map(i=>i.id));
+   S.items=j.items.filter(i=>!ids.has(i.id)).concat(keep);if(j.events)S.ev=j.events;S.at=stamp();save();
+  }
+ }catch(e){r='net'}
+ clearTimeout(to);busy=false;
+ say(r==='ok'?idle():r==='key'?'비밀 키가 맞지 않습니다. 달력 화면의 연결 설정에서 다시 넣어 주세요.':'연결 안 됨. '+idle());
+ draw();if(again){again=false;setTimeout(sync,500)}return r;
+}
+async function weather(){
+ if(Date.now()-S.wxt<36e5*3)return;
+ try{
+  const j=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7')).json(),d=j.daily;
+  const name=c=>c<=1?'맑음':c===2?'구름':c===3?'흐림':c<=48?'안개':(c>=71&&c<=77)||c===85||c===86?'눈':c>=95?'뇌우':'비';
+  S.wx=d.time.map((t,i)=>({d:t,c:name(d.weather_code[i]),hi:Math.round(d.temperature_2m_max[i]),lo:Math.round(d.temperature_2m_min[i]),p:d.precipitation_probability_max[i],w:d.weather_code[i]>=51}));S.wxt=Date.now();save();draw();
+ }catch(e){}
+}
+
+const fill=(id,a,empty)=>$(id).replaceChildren(...(a.length?a:[el('li','',empty)]));
+const evs=d=>S.ev.filter(e=>e.d===d).sort((a,b)=>a.t<b.t?-1:1);
+const evLi=(e,c,pre)=>{const l=el('li',c);l.append(el('b','',e.t),el('span','',(pre||'')+e.n));return l};
+const delBtn=i=>{const x=el('button','del','삭제');x.onclick=()=>{i.del=true;touch(i)};return x};
+const tdLi=(t,del)=>{const l=el('li'),b=el('button','chk'+(t.x?' done':''));b.setAttribute('aria-pressed',!!t.x);b.append(el('i'),el('em','',t.n));b.onclick=()=>{t.x=!t.x;t.done=t.x?key(new Date()):'';touch(t)};l.append(b);if(del)l.append(delBtn(t));return l};
+const days=()=>list('d').map(o=>{const t=plus(0);let d=parse(o.d);if(o.y){const a=d.getMonth(),b=d.getDate();d=new Date(t.getFullYear(),a,b);if(d<t)d=new Date(t.getFullYear()+1,a,b)}return{o,d,n:Math.round((d-t)/864e5)}}).filter(a=>a.n>=0).sort((a,b)=>a.n-b.n);
+const ddLi=(a,del)=>{const l=el('li');l.append(el('b','',a.n?'D-'+a.n:'오늘'),el('span','',a.o.n+' ('+(a.d.getMonth()+1)+'/'+a.d.getDate()+' '+W[a.d.getDay()]+')'));if(del)l.append(delBtn(a.o));return l};
+
+function draw(){
+ const n=new Date(),k=key(n),hm=p2(n.getHours())+':'+p2(n.getMinutes()),T=todos();
+ if(shown!==k){if(sel===shown){sel=k;m=new Date(n.getFullYear(),n.getMonth(),1)}shown=k}
+ document.body.classList.toggle('view',conf.view);$('mode').textContent=conf.view?'입력 모드로 바꾸기':'이 기기는 보기·체크만';
+ $('date').textContent=(n.getMonth()+1)+'월 '+n.getDate()+'일';$('day').textContent=W[n.getDay()]+'요일';
+ const wa=[['오늘',k],['내일',key(plus(1))]].map(a=>[a[0],S.wx.find(x=>x.d===a[1])]).filter(a=>a[1]);
+ $('wx').hidden=!wa.length;$('wx').replaceChildren(...wa.map(a=>el('span','',a[0]+' '+a[1].c+' '+a[1].hi+'°/'+a[1].lo+'°'+(a[1].w&&a[1].p!=null?' '+a[1].p+'%':''))));
+ let a=evs(k).filter(e=>e.t>=hm).slice(0,2),pre='';if(!a.length){a=evs(key(plus(1))).slice(0,1);pre='내일 '}
+ fill('h-ev',a.map((e,i)=>evLi(e,i?'':'next',pre)),S.at?'오늘 남은 약속이 없습니다':'캘린더와 아직 맞추지 않았습니다');
+ $('h-cnt').textContent=$('t-cnt').textContent=T.filter(t=>t.x).length+'/'+T.length;
+ fill('h-td',T.filter(t=>!t.x).concat(T.filter(t=>t.x)).slice(0,3).map(t=>tdLi(t)),'할 일이 없습니다');fill('t-td',T.map(t=>tdLi(t,1)),'할 일이 없습니다');
+ const d=days();fill('h-dd',d.slice(0,2).map(x=>ddLi(x)),'등록된 D-day가 없습니다');fill('d-dd',d.map(x=>ddLi(x,1)),'등록된 D-day가 없습니다');
+ $('mon').textContent=m.getFullYear()+'년 '+(m.getMonth()+1)+'월';
+ const g=[...W].map(w=>el('span','',w));for(let i=0;i<m.getDay();i++)g.push(el('span'));
+ for(let i=1,z=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();i<=z;i++){const q=key(new Date(m.getFullYear(),m.getMonth(),i)),b=el('button',(q===k?'today ':'')+(q===sel?'sel':''),i);b.append(el('small','',evs(q).length?'●':''));b.onclick=()=>{sel=q;draw()};g.push(b)}
+ $('grid').replaceChildren(...g);
+ const s=parse(sel);$('c-day').textContent=(s.getMonth()+1)+'월 '+s.getDate()+'일 '+W[s.getDay()]+'요일';fill('c-ev',evs(sel).map(e=>evLi(e)),'약속이 없습니다');
+ $('setup').hidden=view!=='setup';$('nav').hidden=view==='setup';$('s-urlbox').hidden=!!window.BOARD_URL;
+ for(const b of $('nav').children){const on=b.dataset.v===view;$('v-'+b.dataset.v).hidden=!on;on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
+}
+const add=n=>{n=n.trim();if(!n)return false;if(todos().length>=7){$('t-msg').textContent='7개가 찼습니다. 하나를 지우고 추가해 주세요.';return false}make({k:'t',n,x:false,done:''});$('t-msg').textContent='추가했습니다.';return true};
+$('t-form').onsubmit=e=>{e.preventDefault();if(add($('t-in').value))$('t-in').value=''};
+for(const q of ['장보기','운동','분리수거','준비물 챙기기']){const b=el('button','','+ '+q);b.onclick=()=>add(q);$('quick').append(b)}
+$('d-form').onsubmit=e=>{e.preventDefault();const n=$('d-in').value.trim(),d=$('d-date').value;if(!n||!d){$('d-msg').textContent='이름과 날짜를 모두 넣어 주세요.';return}make({k:'d',n,d,y:$('d-year').checked});e.target.reset();$('d-msg').textContent='추가했습니다.'};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;draw()}};
+$('prev').onclick=()=>{m=new Date(m.getFullYear(),m.getMonth()-1,1);draw()};$('nextm').onclick=()=>{m=new Date(m.getFullYear(),m.getMonth()+1,1);draw()};
+$('mode').onclick=()=>{conf.view=!conf.view;put('haru-conf',conf);draw()};
+$('now').onclick=()=>{S.wxt=0;weather();sync()};
+$('again').onclick=()=>{view='setup';draw()};
+$('skip').onclick=()=>{conf.skip=true;put('haru-conf',conf);view='home';draw();say(idle())};
+$('setup').onsubmit=async e=>{e.preventDefault();
+ const u=$('s-url').value.trim(),k=$('s-key').value.trim().toLowerCase();
+ if(!window.BOARD_URL&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){$('s-msg').textContent='주소는 https://script.google.com 으로 시작하고 /exec 로 끝나야 합니다.';return}
+ if(!k){$('s-msg').textContent='비밀 키를 넣어 주세요.';return}
+ const old=Object.assign({},conf);conf.url=u;conf.key=k;$('s-msg').textContent='연결하는 중';const r=await sync();
+ if(r==='ok'){put('haru-conf',conf);$('s-key').value='';view='home';draw()}
+ else{Object.assign(conf,old);$('s-msg').textContent=r==='key'?'비밀 키가 맞지 않습니다.':'연결하지 못했습니다. 인터넷과 웹 앱 주소, 배포 설정(액세스: 모든 사용자)을 확인해 주세요.'}
+};
+draw();say(idle());sync();weather();
+setInterval(()=>{if(!/INPUT/.test(document.activeElement.tagName))draw()},6e5);
+setInterval(()=>{sync();weather()},18e5);
+addEventListener('online',()=>{sync();weather()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();sync();weather()}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
