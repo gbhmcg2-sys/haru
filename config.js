@@ -1,3 +1,2 @@
-// 구글 시트에서 "웹 앱으로 배포"하고 받은 주소를 따옴표 안에 붙여넣으세요.
-// 비밀 키는 여기에 적지 마세요. 키는 폰과 루나X에서 한 번씩 직접 입력합니다.
-window.BOARD_URL = "";
+// 구글 시트 웹 앱 주소입니다. 비밀 키는 여기에 적지 마세요.
+window.BOARD_URL = "https://script.google.com/macros/s/AKfycbwifj_Q5Z6bvuLfmcq3na7_CqPUj0ynFyrS0Ta6pmaZ0KIiL2K5BdxjsVVfs5J9VrfS/exec";
